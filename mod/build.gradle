@@ -1,0 +1,378 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.aliyun.com/repository/public/' }
+        mavenCentral()
+    }
+    dependencies {
+        // v15 6.2/Phase 1: load Shadow through its implementation module. The
+        // Gradle plugin marker is not resolvable from this JVM's plugin path.
+        classpath 'com.gradleup.shadow:shadow-gradle-plugin:8.3.6'
+    }
+}
+
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+
+apply plugin: 'com.gradleup.shadow'
+
+repositories {
+    // Keep the reachable mirrors ahead of the plugin-added NeoForge repository;
+    // maven.neoforged.net times out from this JVM.
+    maven { url = uri("${projectDir}/libs/parchment-repo") }
+    maven { url = 'https://maven.aliyun.com/repository/public/' }
+    mavenCentral()
+}
+
+version = '0.1.0'
+group = 'io.github.amcp'
+
+// GameTest 用例单独一个 sourceSet：只在 runGameTestServer 里加载，不进正式 jar。
+// v15 Phase 0: the old Carpet/bridge tests were deleted rather than left excluded;
+// every gametest source file is now compiled and runs.
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations.configureEach {
+    resolutionStrategy {
+        // NeoForge/Minecraft pins slf4j-api to 2.0.9. LangChain4j requests
+        // 2.0.18, but the SLF4J API used here is compatible with 2.0.9.
+        force 'org.slf4j:slf4j-api:2.0.9'
+    }
+}
+
+configurations {
+    gametestCompileOnly.extendsFrom compileOnly
+    gametestImplementation.extendsFrom implementation
+    gametestRuntimeOnly.extendsFrom runtimeOnly
+    // The custom gametest sourceSet does not inherit the main runtime classpath
+    // automatically; without this, LangChain4j compiles but is absent at runtime.
+    gametestRuntimeClasspath.extendsFrom implementation
+    // v15 18.3: the engine is built from playerengine-fork and the run directory
+    // gets a generated copy of that build's jar. There is no hand-copied jar.
+    // Only the engine jar is synced; its optional transitive libraries are not
+    // mods and are added explicitly when a phase needs them.
+    playerEngineRuntime {
+        transitive = false
+    }
+    mindRuntime
+}
+
+def platformProps = new Properties()
+file('platform.properties').withInputStream { platformProps.load(it) }
+
+neoForge {
+    version = platformProps.getProperty('neoforge_version')
+    // v15 18.2: readable Minecraft parameter names. The artifact is already in
+    // the offline Gradle cache; builds still run with --offline.
+    parchment {
+        minecraftVersion = '1.21.1'
+        mappingsVersion = '2024.11.17'
+    }
+
+    // gametest sourceSet 也要 Minecraft/NeoForge 的类
+    addModdingDependenciesTo(sourceSets.gametest)
+
+    runs {
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'amcp'
+            sourceSet = sourceSets.gametest
+        }
+        // 开发客户端：直接用 Gradle 已缓存的 21.1.234 依赖开窗口，
+        // 不依赖 GDL 的在线 NeoForge 元数据（离线验收用）。
+        client {
+            type = 'client'
+        }
+        // 真存档用的无窗口服务端，游戏目录跟 GameTest 分开，别互相踩世界
+        server {
+            type = 'server'
+            gameDirectory = file('run-server')
+            // Baritone 的 pathing 细节只在 DEBUG 打，默认 INFO 看不到它为什么拒绝走路
+            jvmArguments.add('-Dlog4j2.configurationFile=log4j2.xml')
+        }
+        // Stage 2 Env 2：隔离的中轻型 Create 机械动力服务端验证目录（含 4 个核心依赖 + Create/背包/Jade，不含 Sable/Veil）
+        serverEnv2 {
+            type = 'server'
+            gameDirectory = file('run-server-env2')
+        }
+    }
+
+    mods {
+        amcp {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// v15 18.4b: mechanical guardrails. These patterns are cheap to check and do
+// not depend on the agent remembering an instruction.
+def mainSourceFiles = fileTree('src/main') { include '**/*.java' }
+tasks.register('verifyBannedPatterns') {
+    group = 'verification'
+    description = 'Fail on silent catches, sleeps, and feature-code block writes.'
+    inputs.files(mainSourceFiles)
+    doLast {
+        def banned = [
+                'silent Throwable catch': ~/catch\s*\(\s*Throwable\s+ignored\s*\)/,
+                'silent Exception catch': ~/catch\s*\(\s*Exception\s+ignored\s*\)/,
+                // A catch whose whole body is a debug() call is just as silent:
+                // the failure disappears at INFO-off. A named helper must log WARN.
+                'debug-only catch': ~/(?s)catch\s*\([^)]*\)\s*\{\s*(?:debug|AMCP\.LOG\.debug)\s*\([^{}]*\)\s*;\s*\}/,
+                'Thread.sleep': ~/Thread\.sleep\s*\(/,
+                'setBlockAndUpdate': ~/setBlockAndUpdate\s*\(/,
+                'direct setBlock': ~/\.setBlock\s*\(/
+        ]
+        def scoped = [
+                'getBuilderProcess().build outside build/': [
+                        regex  : ~/getBuilderProcess\s*\(\s*\)\s*\.\s*build\s*\(/,
+                        allowed: { String p -> p.contains('/build/') }
+                ],
+                'getPathingBehavior().startGoal outside driver/exec/build': [
+                        regex  : ~/getPathingBehavior\s*\(\s*\)\s*\.\s*startGoal\s*\(/,
+                        allowed: { String p ->
+                            p.endsWith('/PuppetDriver.java') || p.contains('/exec/') || p.contains('/build/')
+                        }
+                ],
+                'hardStop outside owner/safety/exec/build': [
+                        regex  : ~/hardStop\s*\(/,
+                        allowed: { String p ->
+                            p.endsWith('/IntentArbiter.java') || p.endsWith('/PuppetDriver.java')
+                                    || p.endsWith('/SafetyGovernor.java') || p.endsWith('/CharacterRuntime.java')
+                                    || p.contains('/exec/') || p.contains('/build/')
+                        }
+                ]
+        ]
+        def violations = []
+        mainSourceFiles.each { file ->
+            def text = file.getText('UTF-8')
+            def norm = file.absolutePath.replace('\\', '/')
+            banned.each { name, regex ->
+                if (text =~ regex) violations << "${file}: ${name}"
+            }
+            scoped.each { name, rule ->
+                if ((text =~ rule.regex) && !rule.allowed(norm)) {
+                    violations << "${file}: ${name}"
+                }
+            }
+        }
+        if (!violations.isEmpty()) {
+            throw new GradleException("Vx1 18.4 grep gate failed:\n" + violations.join('\n'))
+        }
+    }
+}
+tasks.named('check') { dependsOn 'verifyBannedPatterns' }
+
+dependencies {
+    // AMCP 的身体：SiliconeDolls fork，运行时由 run/mods 提供。
+    compileOnly files('run/mods/SiliconeDolls-neoforge-1.21.1-1.0.0.jar')
+    compileOnly files('run/mods/RollingGate-1.1.0+build.51.jar')
+    // PlayerEngine fork 直接按源码接进来，不拷 jar 编译。
+    compileOnly 'com.player2.playerengine:playerengine-fork'
+    playerEngineRuntime 'com.player2.playerengine:playerengine-fork'
+
+    // v15 Phase 1: in-process mind. These are implementation dependencies so
+    // GameTest can prove classloading before any feature is built on top.
+    implementation 'dev.langchain4j:langchain4j:1.23.0'
+    implementation 'dev.langchain4j:langchain4j-open-ai:1.23.0'
+    implementation 'dev.langchain4j:langchain4j-http-client-jdk:1.23.0'
+    // The Gradle JVM cannot reach maven.neoforged.net; keep this driver local.
+    implementation files('libs/sqlite-jdbc-3.54.1.0.jar')
+    mindRuntime 'dev.langchain4j:langchain4j:1.23.0'
+    mindRuntime 'dev.langchain4j:langchain4j-open-ai:1.23.0'
+    mindRuntime files('libs/sqlite-jdbc-3.54.1.0.jar')
+
+    // v15 18.4: ArchUnit runs in the JUnit source set, not GameTest.
+    testImplementation platform('org.junit:junit-bom:5.14.4')
+    testImplementation 'com.google.code.gson:gson:2.10.1'
+    testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// GameTest runs inside NeoForge's ModuleClassLoader for the amcp mod. That
+// loader sees the mod's output directories, not the Gradle application
+// classpath. Expand the mind libraries into the gametest output for the
+// classloading gate; the production jar still uses Shadow + relocated Jackson.
+def mindLibsDir = layout.buildDirectory.dir('mind-libs')
+def extractMindLibs = tasks.register('extractMindLibs', Sync) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(configurations.mindRuntime.collect { zipTree(it) })
+    into(mindLibsDir)
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+    exclude 'META-INF/MANIFEST.MF', 'module-info.class'
+    // NeoForge provides org.slf4j; putting a second copy in the amcp module
+    // makes the module layer see two exporters of org.slf4j.spi.
+    exclude 'org/slf4j/**'
+}
+// The server/game model loader only sees the mod's output directories, so the
+// mind libraries must be part of the main output as well as the GameTest path.
+sourceSets.main.output.dir(mindLibsDir, builtBy: extractMindLibs)
+
+def jarJarStagingDir = layout.buildDirectory.dir('generated/jarjar')
+def peRuntimeFiles = files(configurations.playerEngineRuntime)
+def preparePlayerEngineJarJar = tasks.register('preparePlayerEngineJarJar') {
+    inputs.files(peRuntimeFiles)
+    outputs.dir(jarJarStagingDir)
+    def outDirProvider = jarJarStagingDir
+    doLast {
+        def peFile = peRuntimeFiles.files.find {
+            it.name.startsWith('playerengine-amcp-') && it.name.endsWith('.jar')
+        }
+        if (peFile == null) {
+            throw new GradleException('Could not locate playerengine-amcp-*.jar in playerEngineRuntime')
+        }
+        def ver = peFile.name.replace('playerengine-amcp-', '').replace('.jar', '')
+        def metaDir = outDirProvider.get().dir('META-INF/jarjar').asFile
+        metaDir.mkdirs()
+        metaDir.listFiles()?.each { if (it.name.endsWith('.jar')) it.delete() }
+        java.nio.file.Files.copy(peFile.toPath(), new File(metaDir, peFile.name).toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        def json = """{
+  "jars": [
+    {
+      "identifier": {
+        "group": "com.player2.playerengine",
+        "artifact": "playerengine-amcp"
+      },
+      "version": {
+        "range": "[${ver},)",
+        "artifactVersion": "${ver}"
+      },
+      "path": "META-INF/jarjar/${peFile.name}",
+      "isObfuscated": false
+    }
+  ]
+}
+"""
+        new File(metaDir, 'metadata.json').setText(json, 'UTF-8')
+    }
+}
+
+shadowJar {
+    // The deployed mod jar is the shaded jar; the plain jar would miss the mind.
+    archiveClassifier.set('')
+    dependsOn preparePlayerEngineJarJar
+    inputs.dir(jarJarStagingDir)
+    from('LICENSE', 'THIRD-PARTY-NOTICES.md')
+    def jarJarDirProvider = jarJarStagingDir
+    def outJarProvider = archiveFile
+    doLast {
+        // Append META-INF/jarjar/* verbatim AFTER Shadow finishes so Shadow never
+        // unpacks or flattens playerengine-amcp-*.jar into the root jar.
+        def srcMetaDir = jarJarDirProvider.get().dir('META-INF/jarjar').asFile
+        def outJarPath = outJarProvider.get().asFile.toPath()
+        def uri = URI.create('jar:' + outJarPath.toUri().toString())
+        def zipfs = java.nio.file.FileSystems.newFileSystem(uri, ['create': 'false'])
+        try {
+            def targetDir = zipfs.getPath('META-INF/jarjar')
+            java.nio.file.Files.createDirectories(targetDir)
+            srcMetaDir.listFiles()?.each { File f ->
+                if (f.isFile()) {
+                    java.nio.file.Files.copy(f.toPath(), targetDir.resolve(f.name),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                }
+            }
+        } finally {
+            zipfs.close()
+        }
+    }
+    // Do not bundle NeoForge/Minecraft (the default runtimeClasspath). Only the
+    // in-process mind libraries belong in the mod jar.
+    configurations = [project.configurations.mindRuntime]
+    // NeoForge supplies slf4j; bundling it creates a second org.slf4j module.
+    exclude 'org/slf4j/**'
+    // Strip sqlite-jdbc's module-info.class so NeoForge treats amcp as an
+    // explicit Automatic-Module-Name without leaking a foreign module descriptor.
+    exclude '**/module-info.class'
+    // Isolate all bundled mind/NLP dependencies so other mods (e.g. Oracle Index
+    // in ATM10 bundling older langchain4j/opennlp-tools) cannot cause JPMS split-package
+    // ResolutionException or version clashes. Keep org.sqlite unshaded for JNI lookups.
+    relocate 'com.fasterxml.jackson', 'org.amcp.shaded.com.fasterxml.jackson'
+    relocate 'dev.langchain4j', 'org.amcp.shaded.dev.langchain4j'
+    relocate 'opennlp', 'org.amcp.shaded.opennlp'
+    relocate 'com.knuddels.jtokkit', 'org.amcp.shaded.com.knuddels.jtokkit'
+    relocate 'mutiny.zero', 'org.amcp.shaded.mutiny.zero'
+    relocate 'org.jspecify', 'org.amcp.shaded.org.jspecify'
+    mergeServiceFiles()
+}
+
+jar {
+    enabled = false
+}
+tasks.named('assemble').configure {
+    dependsOn shadowJar
+}
+
+def syncPlayerEngine = tasks.register('syncPlayerEngine', Copy) {
+    from(configurations.playerEngineRuntime) {
+        include 'playerengine-amcp-*.jar'
+    }
+    into layout.projectDirectory.dir('run/mods')
+}
+def syncPlayerEngineServer = tasks.register('syncPlayerEngineServer', Copy) {
+    from(configurations.playerEngineRuntime) {
+        include 'playerengine-amcp-*.jar'
+    }
+    into layout.projectDirectory.dir('run-server/mods')
+}
+def syncPlayerEngineServerEnv2 = tasks.register('syncPlayerEngineServerEnv2', Copy) {
+    from(configurations.playerEngineRuntime) {
+        include 'playerengine-amcp-*.jar'
+    }
+    into layout.projectDirectory.dir('run-server-env2/mods')
+}
+
+// run/mods is also on the compile classpath (SiliconeDolls/RollingGate), so the
+// generated engine jar must be declared as an explicit input to the compilers.
+tasks.named('compileJava').configure { dependsOn syncPlayerEngine }
+tasks.named('compileGametestJava').configure { dependsOn syncPlayerEngine }
+
+tasks.matching { it.name == 'runGameTestServer' || it.name == 'runClient' }.configureEach {
+    dependsOn syncPlayerEngine
+}
+tasks.matching { it.name == 'runServer' }.configureEach {
+    dependsOn syncPlayerEngineServer
+}
+tasks.matching { it.name == 'runServerEnv2' }.configureEach {
+    dependsOn syncPlayerEngineServerEnv2
+}
+
+// ModDevGradle's gameTestServer can exit 0 even when NeoForge crashes during
+// mod loading (observed in Phase 0). Make the gate honest: the run must contain
+// the "All N required tests passed" line.
+def gametestLog = layout.projectDirectory.file('run/logs/latest.log')
+tasks.named('runGameTestServer').configure {
+    doLast {
+        def log = gametestLog.asFile
+        if (!log.exists()) {
+            throw new GradleException("GameTest produced no log at ${log}")
+        }
+        def text = log.getText('UTF-8')
+        def match = text =~ /All (\d+) required tests passed/
+        if (!match.find()) {
+            throw new GradleException("GameTest did not complete successfully; see ${log}")
+        }
+        logger.lifecycle("GameTest gate: ${match.group(1)} required tests passed")
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

@@ -1,0 +1,70 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "GPL-3.0-or-later"
+issueTrackerURL = "https://github.com/aaravmehrotr270-create/AMCP/issues"
+
+[[mods]]
+modId = "amcp"
+version = "0.1.0-beta.1"
+displayName = "AMCP — Autonomous Minecraft Companion Player"
+authors = "jiuqio"
+displayURL = "https://github.com/aaravmehrotr270-create/AMCP"
+description = '''
+Server-side AI companion player for Minecraft 1.21.1 (NeoForge) with 0 required client mods.
+Brings living-player presence, dual-lane async LLM mind with persistent memory, smooth 20 Hz land/water locomotion + reflexes, and real-player modpack capability (tested on ATM10 400+ mods).
+'''
+# 服务端 mod：客户端没有它也必须能连（否则 NeoForge 的 mod 列表比对会踢人）
+displayTest = "IGNORE_ALL_VERSION"
+
+# ServerPlayerMixin：让真玩家实现 PlayerEngine 的 IInventoryProvider，
+# 否则 Baritone 拿不到物品栏（挖不了方块）
+[[mixins]]
+config = "amcp.mixins.json"
+
+# CameraAccessorMixin：客户端 Tier 1 截图需要给 Camera 设置位置/朝向（vx1 §8.4）
+[[mixins]]
+config = "amcp.camera.mixins.json"
+
+[[dependencies.amcp]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.amcp]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+# AMCP body and engine are server-side; the body jar is supplied in run/mods.
+[[dependencies.amcp]]
+modId = "silicone_dolls"
+type = "required"
+versionRange = "[1.0.0,)"
+ordering = "AFTER"
+side = "SERVER"
+
+[[dependencies.amcp]]
+modId = "rolling_gate"
+type = "required"
+versionRange = "[1.1.0,)"
+ordering = "AFTER"
+side = "SERVER"
+
+# PlayerEngine fork supplies pathfinding and task execution.
+[[dependencies.amcp]]
+modId = "playerengine"
+type = "required"
+versionRange = "[1.21.1-1.4.0-amcp.1,)"
+ordering = "AFTER"
+side = "SERVER"
+
+[[dependencies.amcp]]
+modId = "architectury"
+type = "required"
+versionRange = "[13.0.8,)"
+ordering = "AFTER"
+side = "SERVER"

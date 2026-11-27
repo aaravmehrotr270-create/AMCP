@@ -1,0 +1,65 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+
+// 这是 AMCP 的 PlayerEngine fork：拿掉 Player2 云端 AI、客户端渲染和 RAG，
+// 只留寻路（Automatone/Baritone 服务端版）+ 194 个 AltoClef 任务 + 任务链 + 执行器。
+// 原版 jar 的 LGPL-3.0 声明保留（见 LICENSE / mods.toml）。
+version = '1.21.1-1.4.0-amcp.1'
+group = 'com.player2.playerengine'
+
+// 产物名跟原版区分开：原版叫 playerengine-neoforge-1.21.1-1.4.0.jar
+base {
+    archivesName = 'playerengine-amcp'
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['main/java']
+        resources.srcDirs = ['main/resources']
+    }
+}
+
+def platform = new Properties()
+file('../mod/platform.properties').withInputStream { platform.load(it) }
+
+neoForge {
+    version = platform.getProperty('neoforge_version')
+
+    runs {
+        server {
+            type = 'server'
+            gameDirectory = file('run')
+        }
+    }
+
+    mods {
+        playerengine {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    maven { url = uri('https://maven.neoforged.net/releases') }
+    maven { url = uri('https://repo.spongepowered.org/repository/maven-public/') }
+    mavenCentral()
+}
+
+dependencies {
+    // architectury 只被 4 个文件用到（事件总线），先带着编译，之后替换成 NeoForge 原生事件
+    compileOnly files('libs/architectury-13.0.11-neoforge.jar')
+    implementation 'net.sandrohc:schematic4j:1.1.0'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-nowarn' << '-Xmaxerrs' << '3000'
+}

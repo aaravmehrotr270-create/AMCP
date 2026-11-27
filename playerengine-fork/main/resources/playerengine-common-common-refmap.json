@@ -1,0 +1,116 @@
+{
+  "mappings": {
+    "com/player2/playerengine/mixins/ClientBlockBreakMixin": {
+      "continueDestroyBlock": "Lnet/minecraft/class_636;method_2902(Lnet/minecraft/class_2338;Lnet/minecraft/class_2350;)Z",
+      "stopDestroyBlock": "Lnet/minecraft/class_636;method_2925()V"
+    },
+    "com/player2/playerengine/mixins/ClientConnectionAccessor": {
+      "tickCount": "field_11655:I"
+    },
+    "com/player2/playerengine/mixins/EntityAnimationSwungMixin": {
+      "swing(Lnet/minecraft/world/InteractionHand;)V": "Lnet/minecraft/class_1309;method_6104(Lnet/minecraft/class_1268;)V"
+    },
+    "com/player2/playerengine/mixins/LivingEntityMixin": {
+      "attackStrengthTicker": "field_6273:I"
+    },
+    "com/player2/playerengine/mixins/MixinAbstractFurnaceBlockEntity": {
+      "dataAccess": "field_17374:Lnet/minecraft/class_3913;"
+    },
+    "com/player2/playerengine/mixins/MixinBlockPlaceContext": {
+      "getNearestLookingDirection": "Lnet/minecraft/class_1750;method_7715()Lnet/minecraft/class_2350;",
+      "getNearestLookingDirections": "Lnet/minecraft/class_1750;method_7718()[Lnet/minecraft/class_2350;",
+      "getNearestLookingVerticalDirection": "Lnet/minecraft/class_1750;method_32760()Lnet/minecraft/class_2350;"
+    },
+    "com/player2/playerengine/mixins/PersistentProjectileEntityAccessor": {
+      "inGround": "field_7588:Z"
+    },
+    "com/player2/playerengine/mixins/PlayerCollidesWithEntityMixin": {
+      "Lnet/minecraft/world/entity/Entity;playerTouch(Lnet/minecraft/world/entity/player/Player;)V": "Lnet/minecraft/class_1297;method_5694(Lnet/minecraft/class_1657;)V",
+      "touch": "Lnet/minecraft/class_1657;method_7341(Lnet/minecraft/class_1297;)V"
+    },
+    "com/player2/playerengine/mixins/PlayerDamageMixin": {
+      "hurt": "Lnet/minecraft/class_1309;method_5643(Lnet/minecraft/class_1282;F)Z"
+    },
+    "com/player2/playerengine/mixins/WorldBlockModifiedMixin": {
+      "onBlockStateChange": "Lnet/minecraft/class_1937;method_19282(Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_2680;)V"
+    },
+    "com/player2/playerengine/mixins/baritone/MixinEntity": {
+      "getEyeHeight": "method_18381(Lnet/minecraft/class_4050;)F",
+      "setRemoved": "Lnet/minecraft/class_1297;method_31745(Lnet/minecraft/class_1297$class_5529;)V"
+    },
+    "com/player2/playerengine/mixins/baritone/MixinItemStack": {
+      "setDamageValue": "Lnet/minecraft/class_1799;method_7974(I)V"
+    },
+    "com/player2/playerengine/mixins/baritone/MixinLivingEntity": {
+      "decreaseAirSupply": "method_6130(I)I",
+      "increaseAirSupply": "method_6064(I)I"
+    },
+    "com/player2/playerengine/mixins/baritone/MixinMobEntity": {
+      "serverAiStep": "Lnet/minecraft/class_1309;method_6023()V"
+    },
+    "com/player2/playerengine/mixins/baritone/MixinServerCommandSource": {
+      "source": "field_9819:Lnet/minecraft/class_2165;"
+    },
+    "com/player2/playerengine/mixins/baritone/MixinUtil": {
+      "shutdownExecutors": "Lnet/minecraft/class_156;method_18350()V"
+    }
+  },
+  "data": {
+    "named:intermediary": {
+      "com/player2/playerengine/mixins/ClientBlockBreakMixin": {
+        "continueDestroyBlock": "Lnet/minecraft/class_636;method_2902(Lnet/minecraft/class_2338;Lnet/minecraft/class_2350;)Z",
+        "stopDestroyBlock": "Lnet/minecraft/class_636;method_2925()V"
+      },
+      "com/player2/playerengine/mixins/ClientConnectionAccessor": {
+        "tickCount": "field_11655:I"
+      },
+      "com/player2/playerengine/mixins/EntityAnimationSwungMixin": {
+        "swing(Lnet/minecraft/world/InteractionHand;)V": "Lnet/minecraft/class_1309;method_6104(Lnet/minecraft/class_1268;)V"
+      },
+      "com/player2/playerengine/mixins/LivingEntityMixin": {
+        "attackStrengthTicker": "field_6273:I"
+      },
+      "com/player2/playerengine/mixins/MixinAbstractFurnaceBlockEntity": {
+        "dataAccess": "field_17374:Lnet/minecraft/class_3913;"
+      },
+      "com/player2/playerengine/mixins/MixinBlockPlaceContext": {
+        "getNearestLookingDirection": "Lnet/minecraft/class_1750;method_7715()Lnet/minecraft/class_2350;",
+        "getNearestLookingDirections": "Lnet/minecraft/class_1750;method_7718()[Lnet/minecraft/class_2350;",
+        "getNearestLookingVerticalDirection": "Lnet/minecraft/class_1750;method_32760()Lnet/minecraft/class_2350;"
+      },
+      "com/player2/playerengine/mixins/PersistentProjectileEntityAccessor": {
+        "inGround": "field_7588:Z"
+      },
+      "com/player2/playerengine/mixins/PlayerCollidesWithEntityMixin": {
+        "Lnet/minecraft/world/entity/Entity;playerTouch(Lnet/minecraft/world/entity/player/Player;)V": "Lnet/minecraft/class_1297;method_5694(Lnet/minecraft/class_1657;)V",
+        "touch": "Lnet/minecraft/class_1657;method_7341(Lnet/minecraft/class_1297;)V"
+      },
+      "com/player2/playerengine/mixins/PlayerDamageMixin": {
+        "hurt": "Lnet/minecraft/class_1309;method_5643(Lnet/minecraft/class_1282;F)Z"
+      },
+      "com/player2/playerengine/mixins/WorldBlockModifiedMixin": {
+        "onBlockStateChange": "Lnet/minecraft/class_1937;method_19282(Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_2680;)V"
+      },
+      "com/player2/playerengine/mixins/baritone/MixinEntity": {
+        "getEyeHeight": "method_18381(Lnet/minecraft/class_4050;)F",
+        "setRemoved": "Lnet/minecraft/class_1297;method_31745(Lnet/minecraft/class_1297$class_5529;)V"
+      },
+      "com/player2/playerengine/mixins/baritone/MixinItemStack": {
+        "setDamageValue": "Lnet/minecraft/class_1799;method_7974(I)V"
+      },
+      "com/player2/playerengine/mixins/baritone/MixinLivingEntity": {
+        "decreaseAirSupply": "method_6130(I)I",
+        "increaseAirSupply": "method_6064(I)I"
+      },
+      "com/player2/playerengine/mixins/baritone/MixinMobEntity": {
+        "serverAiStep": "Lnet/minecraft/class_1309;method_6023()V"
+      },
+      "com/player2/playerengine/mixins/baritone/MixinServerCommandSource": {
+        "source": "field_9819:Lnet/minecraft/class_2165;"
+      },
+      "com/player2/playerengine/mixins/baritone/MixinUtil": {
+        "shutdownExecutors": "Lnet/minecraft/class_156;method_18350()V"
+      }
+    }
+  }
+}

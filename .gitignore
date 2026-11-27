@@ -1,0 +1,44 @@
+# Gradle & JVM builds
+.gradle/
+**/build/
+!**/src/**/build/
+out/
+*.class
+hs_err_pid*.log
+replay_pid*.log
+
+# Runtime worlds, logs & local servers
+run/
+run-server/
+run-server*/
+logs/
+*.log
+archunit_store/
+
+# AMCP secrets, credentials, configs & memories (NEVER COMMIT)
+**/mind.properties
+**/.env
+**/.env.*
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.key
+**/*.pem
+**/id_ed25519*
+
+# Local release archives & mods staging
+release/
+client-mods/
+_env-backup/
+
+# IDE & OS clutter
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+**/__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+.gradle/
+build/
+!src/main/java/io/github/amcp/build/
+!src/main/java/io/github/amcp/build/**
+run/
+run-server/
+*.log
+__pycache__/
+

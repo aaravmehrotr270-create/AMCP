@@ -1,0 +1,28 @@
+pluginManagement {
+    repositories {
+        // The Gradle plugin portal is not reachable from this JVM. The Aliyun
+        // gradle-plugin mirror carries the marker and implementation artifacts.
+        maven { url = 'https://maven.aliyun.com/repository/gradle-plugin/' }
+        maven { url = 'https://maven.aliyun.com/repository/public/' }
+        mavenCentral()
+        maven { url = 'https://bmclapi2.bangbang93.com/maven/' }
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        // 先走国内镜像：libraries.minecraft.net 在这台机器上直连被掐、走系统代理握手也被终止，
+        // BMCLAPI 的 /libraries/ 就是它的镜像，布局一致，可以直接当 maven 仓用。
+        maven { url = 'https://maven.aliyun.com/repository/public/' }
+        maven { url = 'https://bmclapi2.bangbang93.com/libraries' }
+        maven { url = 'https://bmclapi2.bangbang93.com/maven/' }
+        mavenCentral()
+        maven { url = 'https://libraries.minecraft.net' }
+    }
+}
+
+rootProject.name = 'amcp'
+
+// PlayerEngine fork 直接按源码接进来，不再拷 jar 来编译
+includeBuild('../playerengine-fork')

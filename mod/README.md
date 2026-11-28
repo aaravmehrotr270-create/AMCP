@@ -3,7 +3,7 @@
 > **不只是站在原地陪聊的 NPC —— 她是一位真正以玩家身份进服、会自己琢磨过日子、也能像真实玩家一样陪你推大型整合包的 AI 同伴。**
 > **Not a static chatbot NPC — an autonomous server-side companion who actually plays Minecraft and big modpacks alongside you like a real teammate.**
 
-`Minecraft 1.21.1` · `NeoForge >= 21.1` · **Client: `0` Mods Required** · `v0.1.0-beta.1` · `GPL-3.0-or-later` · Author: `jiuqio`
+`Minecraft 1.21.1` · `NeoForge >= 21.1` · **Client: `0` Mods Required** · `v0.1.0-beta.2` · `GPL-3.0-or-later` · Author: `jiuqio`
 
 ---
 
@@ -36,7 +36,7 @@
 
 ### 零踩坑三步开服
 
-1. **准备服务端前置**（Minecraft `1.21.1` + NeoForge `>= 21.1`）：将 `amcp-0.1.0-beta.1-neoforge-1.21.1.jar` 与下面 **3 个现成公开模组** 放入服务端 `mods/`（**不要**额外安装原版 PlayerEngine）：
+1. **准备服务端前置**（Minecraft `1.21.1` + NeoForge `>= 21.1`）：将 `amcp-0.1.0-beta.2-neoforge-1.21.1.jar` 与下面 **3 个现成公开模组** 放入服务端 `mods/`（**不要**额外安装原版 PlayerEngine）：
    - **SiliconeDolls**（`>= 1.0.0`）
    - **RollingGate**（`>= 1.1.0+build.51`）
    - **Architectury**（`>= 13.0.8`）
@@ -75,7 +75,7 @@
   - Automatic hazard reflexes (`SafetyGovernor`) for lava, drowning, fall clutch, low HP pit-escape retreat, ranged-first combat (guns/bows/crossbows/staves switching to melee up close), and 4-hit `TARGET_IMMUNE` disengage.
 - **Zero-Trap Deployment & Multiplayer Safety**:
   - **0 Required Client Mods** (`displayTest = "IGNORE_ALL_VERSION"`). Vanilla/unmodded clients join and interact directly (client install is optional for the OP right-click config UI, skin sync, and Tier-1 vision capture).
-  - Server needs only `amcp-0.1.0-beta.1-neoforge-1.21.1.jar` + **3 public external mods** (`SiliconeDolls >= 1.0.0`, `RollingGate >= 1.1.0+build.51`, `Architectury >= 13.0.8`). Modified `PlayerEngine (AMCP fork)` (LGPL-3.0) is embedded via NeoForge **Jar-in-Jar** inside `META-INF/jarjar/` — do **not** install upstream PlayerEngine separately.
+  - Server needs only `amcp-0.1.0-beta.2-neoforge-1.21.1.jar` + **3 public external mods** (`SiliconeDolls >= 1.0.0`, `RollingGate >= 1.1.0+build.51`, `Architectury >= 13.0.8`). Modified `PlayerEngine (AMCP fork)` (LGPL-3.0) is embedded via NeoForge **Jar-in-Jar** inside `META-INF/jarjar/` — do **not** install upstream PlayerEngine separately.
 
 ### Build from Source & Verification
 

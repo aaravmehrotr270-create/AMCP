@@ -15,4 +15,6 @@ public interface ClientDispatch {
     void vision(VisionRequestPayload payload);
 
     void projection(BuildProjectionPayload payload);
+
+    void models(ModelsListPayload payload);
 }

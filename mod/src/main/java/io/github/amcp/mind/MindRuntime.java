@@ -4,6 +4,7 @@ import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.chat.response.StreamingHandle;
 import dev.langchain4j.service.TokenStream;
 import io.github.amcp.AMCP;
+import io.github.amcp.AmcpLocale;
 import io.github.amcp.CharacterRuntime;
 import io.github.amcp.snapshot.EventKind;
 import io.github.amcp.snapshot.Snapshot;
@@ -136,7 +137,7 @@ public final class MindRuntime {
             this.chatMemory.bindMemoryStore(owner::memory);
             this.chatMemory.setOnCompactionStart(() -> {
                 if (this.owner.hasOnlineHumanPlayer()) {
-                    this.owner.queueSpeech("正在发呆中~");
+                    this.owner.queueSpeech(localized(null, "正在发呆中~", "Daydreaming~"));
                 }
             });
             this.chatMemory.hydrateIfNeeded();
@@ -357,8 +358,8 @@ public final class MindRuntime {
                 owner.onHostSpoke(speaker);
                 owner.onMindThinking();
                 String notice = (failure != null && !failure.isBlank())
-                        ? "我的脑子丢掉啦~"
-                        : "我还没准备好，等我一下";
+                        ? localized(speaker, "我的脑子丢掉啦~", "My brain went missing~")
+                        : localized(speaker, "我还没准备好，等我一下", "I'm not ready yet, give me a second.");
                 owner.queueSpeech(notice);
             } else {
                 observePublicChat(speaker, text, true);
@@ -520,13 +521,13 @@ public final class MindRuntime {
         if (action == ReflexWords.Action.STOP) {
             owner.stopAll();
             owner.interruptSpeech();
-            if (!repeated) owner.queueSpeech("好，停下了", 3);
+            if (!repeated) owner.queueSpeech(localized(speaker, "好，停下了", "Okay, stopped."), 3);
         } else if (action == ReflexWords.Action.FOLLOW) {
             owner.followPlayer(speaker);
-            if (!repeated) owner.queueSpeech("来了", 3);
+            if (!repeated) owner.queueSpeech(localized(speaker, "来了", "On my way!"), 3);
         } else if (action == ReflexWords.Action.WAIT) {
             owner.stopAll();
-            if (!repeated) owner.queueSpeech("好，我等着", 3);
+            if (!repeated) owner.queueSpeech(localized(speaker, "好，我等着", "Okay, I'll wait."), 3);
         }
         if (!repeated) owner.nodAgreement();
         AMCP.LOG.info("[AMCP] reflex[{}] action={} repeated={} text={}",
@@ -859,7 +860,9 @@ public final class MindRuntime {
                                         owner.name(), toolName.get(), dispatchedAction.get());
                             }
                             if (dispatchedAction.get()) {
-                                queueChunks(speechGate.commitFallback("好，我这就安排去办，弄好了跟你说。"));
+                                queueChunks(speechGate.commitFallback(localized(speaker,
+                                        "好，我这就安排去办，弄好了跟你说。",
+                                        "Got it, I'm on it—I'll let you know once it's done.")));
                             } else if (!toolCalled.get()) {
                                 fallbackBlocking(lane, memory, speechGate, tier, client, trigger, speaker,
                                         rawUserTextForDialogueLog, prompt, requestChars, start,
@@ -868,8 +871,12 @@ public final class MindRuntime {
                                 String fallback = !speechGate.lastIntermediateText().isBlank()
                                         ? speechGate.lastIntermediateText()
                                         : (hitLength
-                                            ? "刚才查配方占用篇幅太长被截断了，请直接叫我后台派单去办，或一次问一两个配方。"
-                                            : "我刚查完当前状态，你想让我怎么做？");
+                                            ? localized(speaker,
+                                                "刚才查配方占用篇幅太长被截断了，请直接叫我后台派单去办，或一次问一两个配方。",
+                                                "That recipe lookup was too long and got truncated—please ask for one or two recipes at a time.")
+                                            : localized(speaker,
+                                                "我刚查完当前状态，你想让我怎么做？",
+                                                "I just checked the current status—what would you like me to do next?"));
                                 queueChunks(speechGate.commitFallback(fallback));
                             }
                         }
@@ -944,7 +951,8 @@ public final class MindRuntime {
                     AMCP.LOG.warn("[AMCP] mind {} stream start unavailable[{}]: {}",
                             lane.kind(), owner.name(), error.toString());
                     if (speechGate.mode() == TurnSpeechGate.Mode.CHAT && "chat".equals(trigger)) {
-                        queueChunks(speechGate.commitFallback("我的脑子丢掉啦~"));
+                        queueChunks(speechGate.commitFallback(
+                                localized(speaker, "我的脑子丢掉啦~", "My brain went missing~")));
                     }
                 } else {
                     fallbackBlocking(lane, memory, speechGate, tier, client, trigger, speaker,
@@ -967,8 +975,8 @@ public final class MindRuntime {
                 String fallback = !speechGate.lastIntermediateText().isBlank()
                         ? speechGate.lastIntermediateText()
                         : (dispatchedAction
-                            ? "收到，我这就去处理，好了跟你说。"
-                            : "我先查到这些信息，需要我现在直接去处理吗？");
+                            ? localized(null, "收到，我这就去处理，好了跟你说。", "Got it, I'll handle that and let you know.")
+                            : localized(null, "我先查到这些信息，需要我现在直接去处理吗？", "Here's what I found so far—want me to go ahead and handle it?"));
                 queueChunks(speechGate.commitFallback(fallback));
             }
             return;
@@ -1012,11 +1020,16 @@ public final class MindRuntime {
             if (speechGate.mode() == TurnSpeechGate.Mode.CHAT) {
                 if ("chat".equals(trigger) && !speechGate.hasSpoken()) {
                     if (isModelUnavailableError(error)) {
-                        queueChunks(speechGate.commitFallback("我的脑子丢掉啦~"));
+                        queueChunks(speechGate.commitFallback(
+                                localized(speaker, "我的脑子丢掉啦~", "My brain went missing~")));
                     } else if (dispatchedAction) {
-                        queueChunks(speechGate.commitFallback("好，我已经派去后台处理了，弄好跟你说。"));
+                        queueChunks(speechGate.commitFallback(localized(speaker,
+                                "好，我已经派去后台处理了，弄好跟你说。",
+                                "Okay, I've queued that in the background—I'll update you when it's done.")));
                     } else {
-                        queueChunks(speechGate.commitFallback("我刚才查到一半超时或出错了，你再问我一次？"));
+                        queueChunks(speechGate.commitFallback(localized(speaker,
+                                "我刚才查到一半超时或出错了，你再问我一次？",
+                                "That timed out halfway through—could you ask me again?")));
                     }
                 }
             } else if (!isModelUnavailableError(error)) {
@@ -1031,7 +1044,8 @@ public final class MindRuntime {
                     EventKind.MIND_ERROR,
                     "model unavailable: " + error, Map.of("error", error.toString()));
             if (speechGate.mode() == TurnSpeechGate.Mode.CHAT && "chat".equals(trigger) && !speechGate.hasSpoken()) {
-                queueChunks(speechGate.commitFallback("我的脑子丢掉啦~"));
+                queueChunks(speechGate.commitFallback(
+                        localized(speaker, "我的脑子丢掉啦~", "My brain went missing~")));
             }
             return;
         }
@@ -1048,7 +1062,9 @@ public final class MindRuntime {
                 EventKind.MIND_ERROR,
                 "stream failed: " + error, Map.of("error", error.toString()));
         if (speechGate.mode() == TurnSpeechGate.Mode.CHAT && "chat".equals(trigger) && !speechGate.hasSpoken()) {
-            queueChunks(speechGate.commitFallback("我刚才没想清楚，你再说一遍？"));
+            queueChunks(speechGate.commitFallback(localized(speaker,
+                    "我刚才没想清楚，你再说一遍？",
+                    "I didn't quite catch that—could you say it again?")));
         }
     }
 
@@ -1102,7 +1118,8 @@ public final class MindRuntime {
                     EventKind.MIND_ERROR,
                     "turn timed out: " + why, Map.of("error", why));
             if (speechGate.mode() == TurnSpeechGate.Mode.CHAT && "chat".equals(trigger)) {
-                queueChunks(speechGate.commitFallback("我的脑子丢掉啦~"));
+                queueChunks(speechGate.commitFallback(
+                        localized(speaker, "我的脑子丢掉啦~", "My brain went missing~")));
             }
             return;
         }
@@ -1159,10 +1176,18 @@ public final class MindRuntime {
                     "turn failed: " + error, Map.of("error", error.toString()));
             if (speechGate.mode() == TurnSpeechGate.Mode.CHAT && "chat".equals(trigger)) {
                 queueChunks(speechGate.commitFallback(isModelUnavailableError(error)
-                        ? "我的脑子丢掉啦~"
-                        : "我刚才没想清楚，你再说一遍？"));
+                        ? localized(speaker, "我的脑子丢掉啦~", "My brain went missing~")
+                        : localized(speaker, "我刚才没想清楚，你再说一遍？", "I didn't quite catch that—could you say it again?")));
             }
         }
+    }
+
+    private boolean prefersChinese(String speaker) {
+        return owner == null || owner.prefersChineseFor(speaker);
+    }
+
+    private String localized(String speaker, String zh, String en) {
+        return AmcpLocale.text(prefersChinese(speaker), zh, en);
     }
 
     private void queueChunks(List<String> chunks) {

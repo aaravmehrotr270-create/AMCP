@@ -3,6 +3,7 @@ package io.github.amcp.client;
 import io.github.amcp.net.AmcpNetwork;
 import io.github.amcp.net.ClientDispatch;
 import io.github.amcp.net.ConfigResultPayload;
+import io.github.amcp.net.ModelsListPayload;
 import io.github.amcp.net.OpenConfigPayload;
 import io.github.amcp.net.VisionFramePayload;
 import io.github.amcp.net.VisionRequestPayload;
@@ -58,6 +59,13 @@ public final class ClientBridge implements ClientDispatch {
     @Override
     public void projection(io.github.amcp.net.BuildProjectionPayload payload) {
         BuildProjectionClient.accept(payload);
+    }
+
+    @Override
+    public void models(ModelsListPayload payload) {
+        if (Minecraft.getInstance().screen instanceof AmcpConfigScreen config) {
+            config.onModelsList(payload);
+        }
     }
 
     @Override

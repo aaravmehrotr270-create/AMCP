@@ -576,6 +576,32 @@ public final class CharacterRuntime implements CharacterContext {
         return hasNonBotPlayerOnline();
     }
 
+    /**
+     * Resolves whether user-facing messages/speech should use Chinese based on the
+     * speaking player's Minecraft language setting (any non-Chinese locale uses English).
+     */
+    public boolean prefersChineseFor(String speakerName) {
+        ServerPlayer current = bot;
+        if (current != null && current.getServer() != null) {
+            var playerList = current.getServer().getPlayerList();
+            String lookup = (speakerName != null && !speakerName.isBlank())
+                    ? speakerName.strip()
+                    : lastChatSpeakerName;
+            if (lookup != null && !lookup.isBlank()) {
+                ServerPlayer speaker = playerList.getPlayerByName(lookup);
+                if (speaker != null && !BodyAdapter.isAmcpBody(speaker)) {
+                    return AmcpLocale.isChinese(speaker.getLanguage());
+                }
+            }
+            for (ServerPlayer player : playerList.getPlayers()) {
+                if (player != current && !BodyAdapter.isAmcpBody(player)) {
+                    return AmcpLocale.isChinese(player.getLanguage());
+                }
+            }
+        }
+        return AmcpLocale.isChinese(java.util.Locale.getDefault().getLanguage());
+    }
+
     private boolean hasNonBotPlayerOnline() {
         ServerPlayer current = bot;
         if (current == null || current.getServer() == null) return false;

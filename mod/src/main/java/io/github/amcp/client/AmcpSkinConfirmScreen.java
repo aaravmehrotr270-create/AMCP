@@ -21,7 +21,7 @@ public final class AmcpSkinConfirmScreen extends Screen {
     private int panelH;
 
     AmcpSkinConfirmScreen(AmcpConfigScreen parent, String character, String fileName, byte[] png) {
-        super(Component.literal("确认更换皮肤"));
+        super(Component.translatable("amcp.ui.skin.confirm_title"));
         this.parent = parent;
         this.character = character;
         this.fileName = fileName;
@@ -36,9 +36,9 @@ public final class AmcpSkinConfirmScreen extends Screen {
         panelY = (this.height - panelH) / 2;
 
         int buttonW = 92;
-        addRenderableWidget(Button.builder(Component.literal("确认"), b -> confirm())
+        addRenderableWidget(Button.builder(Component.translatable("amcp.ui.button.confirm"), b -> confirm())
                 .bounds(this.width / 2 - buttonW - 2, panelY + panelH - 28, buttonW, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("取消"), b -> onClose())
+        addRenderableWidget(Button.builder(Component.translatable("amcp.ui.button.cancel"), b -> onClose())
                 .bounds(this.width / 2 + 2, panelY + panelH - 28, buttonW, 20).build());
     }
 
@@ -57,11 +57,12 @@ public final class AmcpSkinConfirmScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
         int x = panelX + 8;
         graphics.drawString(this.font, this.title, x, panelY + 10, 0xFFFFFF, false);
-        graphics.drawString(this.font, "把这张 PNG 用作 " + character + " 的皮肤？",
+        graphics.drawString(this.font, Component.translatable("amcp.ui.skin.confirm_prompt", character),
                 x, panelY + 30, 0xA0A0A0, false);
         String name = this.font.plainSubstrByWidth(fileName, panelW - 16);
         graphics.drawString(this.font, name, x, panelY + 44, 0xFFFFFF, false);
-        graphics.drawString(this.font, "需为 64x64 皮肤图", x, panelY + 56, 0x808080, false);
+        graphics.drawString(this.font, Component.translatable("amcp.ui.skin.confirm_size"),
+                x, panelY + 56, 0x808080, false);
     }
 
     private void confirm() {

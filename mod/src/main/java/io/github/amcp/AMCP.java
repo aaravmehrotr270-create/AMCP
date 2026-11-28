@@ -18,7 +18,7 @@ public class AMCP {
      * which build is actually running (a stale server process was mistaken for
      * a failed fix once).
      */
-    public static final String BUILD_TAG = "2026-11-27.r83";
+    public static final String BUILD_TAG = "2026-11-28.r84";
 
     public AMCP(IEventBus modEventBus, ModContainer modContainer) {
         // 玩家说话 → 进 journal + Java mind；不再有 MCP 轮询。

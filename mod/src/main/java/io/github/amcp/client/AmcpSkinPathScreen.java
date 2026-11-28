@@ -23,7 +23,7 @@ public final class AmcpSkinPathScreen extends Screen {
     private EditBox pathBox;
 
     AmcpSkinPathScreen(AmcpConfigScreen parent, String character) {
-        super(Component.literal("输入皮肤路径"));
+        super(Component.translatable("amcp.ui.skin.path_title"));
         this.parent = parent;
         this.character = character;
     }
@@ -38,15 +38,15 @@ public final class AmcpSkinPathScreen extends Screen {
         contentW = panelW - 16;
 
         pathBox = new EditBox(this.font, contentX, panelY + 40, contentW, 20,
-                Component.literal("PNG 完整路径"));
+                Component.translatable("amcp.ui.skin.path_label"));
         pathBox.setMaxLength(512);
-        pathBox.setHint(Component.literal("例如 D:\\pictures\\skin.png"));
+        pathBox.setHint(Component.translatable("amcp.ui.skin.path_hint"));
         addRenderableWidget(pathBox);
 
         int buttonW = 92;
-        addRenderableWidget(Button.builder(Component.literal("确认"), b -> confirm())
+        addRenderableWidget(Button.builder(Component.translatable("amcp.ui.button.confirm"), b -> confirm())
                 .bounds(this.width / 2 - buttonW - 2, panelY + panelH - 28, buttonW, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("取消"), b -> onClose())
+        addRenderableWidget(Button.builder(Component.translatable("amcp.ui.button.cancel"), b -> onClose())
                 .bounds(this.width / 2 + 2, panelY + panelH - 28, buttonW, 20).build());
     }
 
@@ -64,7 +64,7 @@ public final class AmcpSkinPathScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawString(this.font, this.title, contentX, panelY + 10, 0xFFFFFF, false);
-        graphics.drawString(this.font, "给 " + character + " 用的皮肤 PNG（64x64）",
+        graphics.drawString(this.font, Component.translatable("amcp.ui.skin.path_prompt", character),
                 contentX, panelY + 26, 0xA0A0A0, false);
     }
 

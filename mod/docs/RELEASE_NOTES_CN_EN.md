@@ -1,4 +1,4 @@
-# AMCP (NeoForge 1.21.1) `v0.1.0-beta.1` — 发布说明 / Release Notes
+# AMCP (NeoForge 1.21.1) `v0.1.0-beta.2` — 发布说明 / Release Notes
 
 > **不只是站在原地陪聊的 NPC —— 她是一位真正以玩家身份进服、会自己琢磨过日子、也能像真实玩家一样陪你推大型整合包的 AI 同伴。**
 > **Not a static chatbot NPC — an autonomous server-side companion player who lives, mines, explores, fights, and plays big modpacks alongside you.**
@@ -27,13 +27,17 @@
 
 ### 安装方式（服务端只需 1 个 AMCP 包 + 3 个公开前置）
 
-- **主文件**：上传下载的 `amcp-0.1.0-beta.1-neoforge-1.21.1.jar` 到服务端 `mods/`；
+- **主文件**：上传下载的 `amcp-0.1.0-beta.2-neoforge-1.21.1.jar` 到服务端 `mods/`；
 - **公开前置**（Minecraft `1.21.1` + NeoForge `>= 21.1`）：
   1. **SiliconeDolls**（`>= 1.0.0`）
   2. **RollingGate**（`>= 1.1.0+build.51`）
   3. **Architectury**（`>= 13.0.8`）
 - **无需另下 PlayerEngine**：修改版 `PlayerEngine (AMCP fork)` 已通过 NeoForge **Jar-in-Jar** 自动内嵌在主包内部，**切勿**再放入原版 PlayerEngine。
-- 首次启动后填写自动生成的 `config/amcp/mind.properties`（任意 OpenAI 兼容模型接口 / API Key），最长 60 秒热生效即可在公屏呼唤互动（如 `XiaoJing 你好`）。
+- 首次启动后填写自动生成的 `config/amcp/mind.properties`（任意 OpenAI 兼容模型接口 / API Key），或通过 OP 右键配置界面直接填写接口并点击模型框自动搜出全部可用模型点选切换。
+
+### v0.1.0-beta.2 更新内容（对比 beta.1）
+- **全面英文自动适配**：所有非中文 Minecraft 客户端语言设置下，配置弹窗/皮肤选择界面的全部文案、服务端提示、以及 `"我的脑子丢掉啦~"`（`My brain went missing~`）、`"正在发呆中~"`（`Daydreaming~`）与反射/聊天提示一律自动切换为地道英文；
+- **主流可搜索模型下拉选择器**：配置界面鼠标左键点击模型输入框（或右侧 `▼` 按钮），自动向当前接口拉取并列出全部可用 `/models` 模型，支持实时打字筛选、滚轮翻页与点击一键切换。
 
 ### 测试与已知边界
 
@@ -58,8 +62,12 @@
   - Word-boundary instant stop (`stop` / `停下` / `停止` / `住手`), hazard reflexes (lava, drowning, fall clutch, pit-escape retreat), ranged-first combat (guns/bows/crossbows/staves switching to melee up close), and 4-hit `TARGET_IMMUNE` disengage.
 - **Zero-Trap Install & Multiplayer Safety**:
   - **0 Required Client Mods** (`IGNORE_ALL_VERSION`); optional client mod adds OP config UI, skin sync, and Tier-1 vision.
-  - Server requires only `amcp-0.1.0-beta.1-neoforge-1.21.1.jar` + **3 public dependencies**: `SiliconeDolls >= 1.0.0`, `RollingGate >= 1.1.0+build.51`, and `Architectury >= 13.0.8`. Modified `PlayerEngine (AMCP fork)` (LGPL-3.0) is bundled via NeoForge **Jar-in-Jar** inside `META-INF/jarjar/`. Do **not** install upstream PlayerEngine separately.
+  - Server requires only `amcp-0.1.0-beta.2-neoforge-1.21.1.jar` + **3 public dependencies**: `SiliconeDolls >= 1.0.0`, `RollingGate >= 1.1.0+build.51`, and `Architectury >= 13.0.8`. Modified `PlayerEngine (AMCP fork)` (LGPL-3.0) is bundled via NeoForge **Jar-in-Jar** inside `META-INF/jarjar/`. Do **not** install upstream PlayerEngine separately.
   - Admin `/amcp` commands and `/playerengine relog|tpto` require OP level 2; Tier-1 vision validates the target player UUID.
+
+### What's New in v0.1.0-beta.2
+- **Automatic English Localization**: Any non-Chinese Minecraft client language now uses English across all client config/skin UI screens, server config feedback, and companion chat fallbacks (including `"Daydreaming~"` and `"My brain went missing~"`).
+- **Searchable Model Picker Dropdown**: Left-clicking the Model field (or the `▼` button) in the config UI queries the configured `/models` endpoint, lists all available models with live search filtering, mouse-wheel scrolling, and click-to-switch.
 
 ### Verification & License
 

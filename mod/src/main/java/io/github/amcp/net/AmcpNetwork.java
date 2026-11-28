@@ -95,5 +95,16 @@ public final class AmcpNetwork {
                     ClientDispatch dispatch = clientDispatch;
                     if (dispatch != null) dispatch.projection(payload);
                 }));
+        registrar.playToServer(FetchModelsPayload.TYPE, FetchModelsPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                        AmcpConfigService.fetchModels(serverPlayer, payload);
+                    }
+                }));
+        registrar.playToClient(ModelsListPayload.TYPE, ModelsListPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    ClientDispatch dispatch = clientDispatch;
+                    if (dispatch != null) dispatch.models(payload);
+                }));
     }
 }
